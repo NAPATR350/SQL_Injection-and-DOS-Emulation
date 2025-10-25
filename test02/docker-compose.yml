@@ -1,0 +1,47 @@
+services:
+  waf:
+    image: owasp/modsecurity-crs:nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./modsecurity.conf:/etc/nginx/modsecurity.conf
+      - ./logs:/var/log/nginx
+    depends_on:
+      - web-server
+    networks:
+      - waf-network
+
+  web-server:
+    build: ./web-server
+    expose:
+      - "80"
+    environment:
+      - DB_HOST=mysql
+      - DB_USER=appuser
+      - DB_PASSWORD=password
+      - DB_NAME=testdb
+    depends_on:
+      - mysql
+    networks:
+      - waf-network
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_DATABASE=testdb
+      - MYSQL_USER=appuser
+      - MYSQL_PASSWORD=password
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql_data:/var/lib/mysql
+    networks:
+      - waf-network
+
+volumes:
+  mysql_data:
+
+networks:
+  waf-network:
+    driver: bridge
